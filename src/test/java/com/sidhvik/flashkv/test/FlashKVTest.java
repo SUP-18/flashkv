@@ -29,6 +29,9 @@ public final class FlashKVTest {
         testInvalidArgsPrintUsage();
         testInvalidPutDoesNotMutateDb();
         testInvalidDelDoesNotDeleteExisting();
+        testHelpListsCommands();
+        testUnknownCommandSuggestsHelp();
+        testExitAndQuit();
         testDeleteMissingKeyDoesNotMutateDb();
         testDeleteExistingKey();
         testDeleteSameKeyTwice();
@@ -36,9 +39,6 @@ public final class FlashKVTest {
         testValidFlow();
         testQuotedKeys();
         testPutPreservesValue();
-        testHelpListsCommands();
-        testUnknownCommandSuggestsHelp();
-        testExitAndQuit();
     }
 
     private static void testDeleteMissingKeyDoesNotMutateDb() throws Exception {
