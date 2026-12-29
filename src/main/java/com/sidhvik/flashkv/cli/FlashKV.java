@@ -3,9 +3,11 @@ package com.sidhvik.flashkv.cli;
 import com.sidhvik.flashkv.core.Entry;
 import com.sidhvik.flashkv.engine.LSMEngine;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Scanner;
@@ -40,7 +42,7 @@ public final class FlashKV {
         }
     }
 
-    public static int run(String[] args, InputStream in, PrintStream out, PrintStream err) throws Exception {
+        public static int run(String[] args, InputStream in, PrintStream out, PrintStream err) throws Exception {
         if (args.length > 1) {
             err.print(USAGE_MESSAGE);
             return 1;
@@ -59,8 +61,11 @@ public final class FlashKV {
         String folder = args.length == 0 ? "flashkv-data" : args[0];
         Path dir;
         LSMEngine engine;
+        boolean newStore;
+
         try {
             dir = Path.of(folder);
+            newStore = !Files.isDirectory(dir) || isNewStore(dir);
             engine = LSMEngine.open(dir);
         } catch (Exception e) {
             err.println(("Could not open store at " + folder + ": " + e).replaceAll("\\R", " "));
@@ -69,7 +74,13 @@ public final class FlashKV {
 
         try (engine) {
             out.println("FlashKV ready at " + dir.toAbsolutePath());
+
+            if (newStore) {
+                out.println("This is a new, empty store.");
+            }
+
             out.println("Type 'help' to see available commands.");
+
             Scanner scanner = new Scanner(in);
             while (scanner.hasNextLine()) {
                 String line = scanner.nextLine().trim();
@@ -86,6 +97,15 @@ public final class FlashKV {
             }
         }
         return 0;
+    }
+
+       private static boolean isNewStore(Path dir) throws IOException {
+        try (var files = Files.list(dir)) {
+            return files.noneMatch(path -> {
+                String name = path.getFileName().toString();
+                return name.equals("wal.log") || name.startsWith("sstable-");
+            });
+        }
     }
 
     private record ParsedKey(String key, String rest) {}
