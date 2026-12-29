@@ -42,7 +42,7 @@ public final class FlashKV {
         }
     }
 
-        public static int run(String[] args, InputStream in, PrintStream out, PrintStream err) throws Exception {
+    public static int run(String[] args, InputStream in, PrintStream out, PrintStream err) throws Exception {
         if (args.length > 1) {
             err.print(USAGE_MESSAGE);
             return 1;
@@ -99,7 +99,7 @@ public final class FlashKV {
         return 0;
     }
 
-       private static boolean isNewStore(Path dir) throws IOException {
+    private static boolean isNewStore(Path dir) throws IOException {
         try (var files = Files.list(dir)) {
             return files.noneMatch(path -> {
                 String name = path.getFileName().toString();
